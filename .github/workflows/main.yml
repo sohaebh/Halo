@@ -1,0 +1,33 @@
+name: AnyDesk RDP
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+    - name: Download & Install AnyDesk
+      run: |
+        # Download AnyDesk installer
+        Invoke-WebRequest -Uri "https://download.anydesk.com/AnyDesk.exe" -OutFile "C:\AnyDesk.exe"
+        
+    - name: Set AnyDesk Password
+      run: |
+        # Set Password
+        echo "Password1234!" | C:\AnyDesk.exe --set-password
+        
+    - name: Get AnyDesk ID & Keep Alive
+      run: |
+        # Wait a few seconds for background service initialization
+        Start-Sleep -Seconds 5
+        
+        # Fetch AnyDesk ID
+        $id = & "C:\AnyDesk.exe" --get-id
+        
+        Write-Host "====================================" -ForegroundColor Green
+        Write-Host "AnyDesk ID is: $id" -ForegroundColor Yellow
+        Write-Host "Password is: Password1234!" -ForegroundColor Yellow
+        Write-Host "====================================" -ForegroundColor Green
+        
+        # Keep workflow running
+        while ($true) { Start-Sleep -Seconds 300 }
